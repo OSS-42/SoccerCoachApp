@@ -1,4 +1,5 @@
 import { t } from '@/i18n'
+import { periodOfAction, playedSecond } from './clock'
 import { POSITION_LABEL_ORDER, spotLabel } from './formation'
 import { ON_FIELD_COUNT, type FormationSpot, type Game, type GameAction } from './types'
 
@@ -63,7 +64,8 @@ function applySubToSpots(
  * were tagged with (incoming substitutes inherit the outgoing player's spot).
  */
 export function playingSecondsByPlayerPosition(game: Game): Map<string, Map<string, number>> {
-  const end = Math.max(0, game.elapsedSeconds)
+  // The clock restarts at each scheduled period start, so add back earlier overtime.
+  const end = playedSecond(game.elapsedSeconds, game.periodScores.length + 1, game.periodScores)
   const onSince = new Map<string, { from: number; position: string }>()
   const totals = new Map<string, Map<string, number>>()
   const yellows = new Map<string, number>()
@@ -93,7 +95,10 @@ export function playingSecondsByPlayerPosition(game: Game): Map<string, Map<stri
   }
 
   for (const action of game.actions) {
-    const at = clampSecond(action.gameSecond, end)
+    const at = clampSecond(
+      playedSecond(action.gameSecond, periodOfAction(action, game), game.periodScores),
+      end,
+    )
     if (action.actionType === 'enter' && action.playerId && action.position) {
       spots = [...spots, { playerId: action.playerId, position: action.position, x: 50, y: 50 }]
       if (!onSince.has(action.playerId)) onSince.set(action.playerId, { from: at, position: action.position })

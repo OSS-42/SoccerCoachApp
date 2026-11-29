@@ -13,6 +13,7 @@ import { coachLiveTap } from '@/domain/liveTap'
 import { fieldSpotDepth, spotLabel } from '@/domain/formation'
 import { benchColumns, liveFieldSpot } from '@/domain/halfField'
 import { playedMinutesByPlayer } from '@/domain/playingTime'
+import { checkPeriodNudge } from '@/ui/periodNudge'
 import { formatClock, isLastLivePeriod, livePeriodNumber, parseClockInput } from '@/domain/clock'
 import {
   extraTimeActive,
@@ -121,11 +122,16 @@ export function updateClockLabels(): void {
   const elapsed = liveElapsedSeconds()
   const subLeft = liveSubRemaining()
   const time = document.getElementById('game-time')
-  if (time) time.textContent = formatClock(elapsed)
+  const livePeriod = livePeriodNumber(game)
+  const timeUp = checkPeriodNudge(game, livePeriod, elapsed, getSave().clock.running)
+  if (time) {
+    time.textContent = formatClock(elapsed)
+    time.classList.toggle('period-time-up', timeUp)
+  }
   const period = document.getElementById('period-counter')
   if (period) {
     period.textContent = t('periodOf', {
-      current: livePeriodNumber(game),
+      current: livePeriod,
       total: game.numPeriods,
     })
   }

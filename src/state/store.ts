@@ -10,6 +10,7 @@ import {
   commitWallClock,
   currentPeriod,
   finishPeriodElapsed,
+  periodOvertime,
   livePeriodNumber,
   wallElapsed,
   wallSubRemaining,
@@ -304,7 +305,7 @@ export function moveParentKidLive(dest: string | null): { ok: boolean; message?:
   const game = state.currentGame
   const kid = getParentProfile().kid
   if (!game || !isParentGame(game)) return { ok: false, message: t('noGame') }
-  const next = moveParentKid(game, kid.id, dest, wallElapsed(state.clock))
+  const next = moveParentKid(game, kid.id, dest, wallElapsed(state.clock), livePeriodNumber(game))
   state = { ...state, currentGame: { ...next, elapsedSeconds: wallElapsed(state.clock) } }
   persist()
   return { ok: true }
@@ -653,7 +654,8 @@ export function finishCurrentPeriod(): { ok: boolean; message: string; ended?: b
     game.numPeriods,
     game.periodScores.length,
   )
-  const withScore = capturePeriodScore({ ...game, elapsedSeconds: nextElapsed }, live)
+  const overtime = periodOvertime(live, game.periodDuration, game.periodScores.length)
+  const withScore = capturePeriodScore({ ...game, elapsedSeconds: nextElapsed }, live, overtime)
   state = {
     ...state,
     currentGame: withScore,
@@ -770,7 +772,10 @@ export function importIntoCurrentTeam(imported: AppSave): { ok: boolean; message
 function trimPeriodScores(game: Game, elapsedSeconds: number): Game {
   const hasEndedAt = game.periodScores.some((row) => typeof row.endedAt === 'number')
   const periodScores = hasEndedAt
-    ? game.periodScores.filter((row) => (row.endedAt ?? 0) <= elapsedSeconds)
+    ? game.periodScores.filter(
+        // A period that ran over ended at 21:54 but the next one restarted at 20:00.
+        (row, i) => Math.min(row.endedAt ?? 0, (i + 1) * game.periodDuration * 60) <= elapsedSeconds,
+      )
     : game.periodScores.slice(
         0,
         Math.max(0, currentPeriod(elapsedSeconds, game.periodDuration, game.numPeriods) - 1),

@@ -96,6 +96,7 @@ export function moveParentKid(
   kidId: string,
   dest: string | null,
   gameSecond: number,
+  period?: number,
 ): Game {
   const onField = kidOnField(game, kidId)
   const goingToBench = !dest
@@ -113,6 +114,7 @@ export function moveParentKid(
         gameSecond,
         timestamp: new Date().toISOString(),
         position: dest ?? undefined,
+        ...(period ? { period } : {}),
       },
     ],
   }

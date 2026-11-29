@@ -8,6 +8,19 @@ export type ChangelogEntry = {
 /** Newest first. Settings shows the first two. Update this when shipping an OTA. */
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '2.5.14',
+    items: {
+      en: [
+        'Live game: the next period always starts on time (20:00, 40:00…), even if you stopped the last one late. The extra minutes still count in playing time.',
+        'Live game: once the period time is up, the clock turns red and the phone vibrates (then once a minute, up to 5 times) until you end the period. Vibration needs the new Android APK.',
+      ],
+      fr: [
+        'Match en direct : la période suivante démarre toujours à l’heure (20:00, 40:00…), même si la précédente a été arrêtée en retard. Les minutes en plus comptent quand même dans le temps de jeu.',
+        'Match en direct : quand le temps de la période est écoulé, le chrono passe au rouge et le téléphone vibre (puis chaque minute, jusqu’à 5 fois) jusqu’à ce que vous terminiez la période. La vibration demande le nouvel APK Android.',
+      ],
+    },
+  },
+  {
     version: '2.5.13',
     items: {
       en: [
