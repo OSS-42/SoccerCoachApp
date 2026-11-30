@@ -16,7 +16,9 @@ export function buildShotTimeline(game: Game): {
   const user: Record<number, { shots: number; goals: number }> = {}
   const opponent: Record<number, { saves: number; goalsAllowed: number }> = {}
   for (const action of game.actions) {
-    const minute = gameMinute(action.gameSecond)
+    // Overtime of a period stays in that period's last minute on the chart.
+    const periodEndMinute = periodOfAction(action, game) * game.periodDuration - 1
+    const minute = Math.min(gameMinute(action.gameSecond), Math.max(0, periodEndMinute))
     if (action.actionType === 'goal' || (action.actionType === 'own_goal' && !action.playerId)) {
       user[minute] ??= { shots: 0, goals: 0 }
       user[minute].goals += 1

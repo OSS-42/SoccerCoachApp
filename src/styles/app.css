@@ -1303,6 +1303,11 @@ body {
     font-weight: bold;
 }
 
+/* Period has run its scheduled length: time to end it. */
+#game-tracking .game-time.period-time-up {
+    color: #e53935;
+}
+
 /* Substitution Timer Column: Right */
 .substitution-timer-small {
     flex: 1; /* Equal width with game clock */

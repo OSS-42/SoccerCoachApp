@@ -55,7 +55,12 @@ export function isLastLivePeriod(game: {
   return game.periodScores.length >= Math.max(0, game.numPeriods - 1)
 }
 
-/** Snap elapsed time to the start of the next period (end of the current one). */
+/**
+ * Clock value the next period starts at: always its scheduled start (20:00,
+ * 40:00, …), whether the period was stopped early or ran over. Time played
+ * past the scheduled end is kept as `overtime` on the period score so playing
+ * minutes still count it. The last period keeps the live value.
+ */
 export function finishPeriodElapsed(
   elapsedSeconds: number,
   periodDurationMin: number,
@@ -64,8 +69,51 @@ export function finishPeriodElapsed(
 ): number {
   const periodSec = Math.max(1, periodDurationMin) * 60
   if (periodsCompleted >= numPeriods - 1) return elapsedSeconds
-  const nextScheduledStart = (periodsCompleted + 1) * periodSec
-  return Math.max(elapsedSeconds, nextScheduledStart)
+  return (periodsCompleted + 1) * periodSec
+}
+
+/** Seconds played past the scheduled end of the period being stopped. */
+export function periodOvertime(
+  elapsedSeconds: number,
+  periodDurationMin: number,
+  periodsCompleted: number,
+): number {
+  const scheduledEnd = (periodsCompleted + 1) * Math.max(1, periodDurationMin) * 60
+  return Math.max(0, Math.floor(elapsedSeconds) - scheduledEnd)
+}
+
+/** Overtime of every period that ended before `period` (1-based). */
+export function overtimeBefore(
+  periodScores: { overtime?: number }[],
+  period: number,
+): number {
+  let total = 0
+  for (let i = 0; i < Math.min(periodScores.length, period - 1); i += 1) {
+    const extra = periodScores[i]?.overtime
+    if (typeof extra === 'number' && Number.isFinite(extra) && extra > 0) total += extra
+  }
+  return total
+}
+
+/**
+ * Time on the pitch since kickoff for a clock value in `period`, adding back
+ * the overtime of earlier periods (the clock restarts at the scheduled start).
+ */
+export function playedSecond(
+  clockSecond: number,
+  period: number,
+  periodScores: { overtime?: number }[],
+): number {
+  return Math.max(0, clockSecond) + overtimeBefore(periodScores, period)
+}
+
+/** True once the live period has run its scheduled length. */
+export function periodTimeUp(
+  elapsedSeconds: number,
+  periodDurationMin: number,
+  livePeriod: number,
+): boolean {
+  return elapsedSeconds >= livePeriod * Math.max(1, periodDurationMin) * 60
 }
 
 /** Minute marks drawn between periods (20, 40, …). */

@@ -9,10 +9,14 @@ import {
   isLastLivePeriod,
   isLastPeriod,
   livePeriodNumber,
+  overtimeBefore,
   parseClockInput,
   periodBreakMinutes,
   periodEndMarksBefore,
   periodOfAction,
+  periodOvertime,
+  periodTimeUp,
+  playedSecond,
   remainingPeriodEndMarks,
   wallElapsed,
   wallSubRemaining,
@@ -41,16 +45,36 @@ describe('clock', () => {
     expect(currentPeriod(36 * 60, 12, 4)).toBe(4)
   })
 
-  it('snaps an early stop to the next scheduled start, and keeps added time', () => {
+  it('restarts the next period at its scheduled start, early or late', () => {
     expect(finishPeriodElapsed(8 * 60, 12, 4, 0)).toBe(12 * 60)
     expect(finishPeriodElapsed(12 * 60, 12, 4, 0)).toBe(12 * 60)
     expect(finishPeriodElapsed(12 * 60, 12, 4, 1)).toBe(24 * 60)
     expect(isLastPeriod(36 * 60, 12, 4)).toBe(true)
     expect(finishPeriodElapsed(36 * 60, 12, 4, 3)).toBe(36 * 60)
     expect(finishPeriodElapsed(8 * 60, 20, 3, 0)).toBe(20 * 60)
-    expect(finishPeriodElapsed(21 * 60, 20, 3, 0)).toBe(21 * 60)
+    expect(finishPeriodElapsed(21 * 60 + 54, 20, 3, 0)).toBe(20 * 60)
     expect(finishPeriodElapsed(29 * 60, 20, 3, 1)).toBe(40 * 60)
     expect(currentPeriod(20 * 60, 20, 3)).toBe(2)
+  })
+
+  it('keeps the time played past a period end as overtime', () => {
+    expect(periodOvertime(21 * 60 + 54, 20, 0)).toBe(114)
+    expect(periodOvertime(18 * 60, 20, 0)).toBe(0)
+    expect(periodOvertime(41 * 60, 20, 1)).toBe(60)
+    const scores = [{ overtime: 114 }, { overtime: 60 }, {}]
+    expect(overtimeBefore(scores, 1)).toBe(0)
+    expect(overtimeBefore(scores, 2)).toBe(114)
+    expect(overtimeBefore(scores, 3)).toBe(174)
+    expect(overtimeBefore(scores, 9)).toBe(174)
+    expect(playedSecond(25 * 60, 2, scores)).toBe(25 * 60 + 114)
+    expect(playedSecond(21 * 60, 1, scores)).toBe(21 * 60)
+  })
+
+  it('flags when the live period has run its length', () => {
+    expect(periodTimeUp(19 * 60 + 59, 20, 1)).toBe(false)
+    expect(periodTimeUp(20 * 60, 20, 1)).toBe(true)
+    expect(periodTimeUp(25 * 60, 20, 2)).toBe(false)
+    expect(periodTimeUp(40 * 60, 20, 2)).toBe(true)
   })
 
   it('uses confirmed period ends, not the clock, for the live period', () => {

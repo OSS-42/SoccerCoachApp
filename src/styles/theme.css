@@ -3135,3 +3135,8 @@ html[data-theme] .action-btn.switch-action-btn {
     display: none;
   }
 }
+
+/* Period has run its scheduled length: time to end it. */
+html[data-theme] #game-tracking .game-time.period-time-up {
+  color: #ff4d4f;
+}

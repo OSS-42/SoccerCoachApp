@@ -270,6 +270,9 @@ function migrateGame(raw: unknown, index: number): Game | null {
               typeof row?.endedAt === 'number' && Number.isFinite(row.endedAt)
                 ? row.endedAt
                 : undefined,
+            ...(typeof row?.overtime === 'number' && Number.isFinite(row.overtime) && row.overtime > 0
+              ? { overtime: clamp(Math.floor(row.overtime), 0, MAX_GAME_SECONDS) }
+              : {}),
           }
         })
       : [],

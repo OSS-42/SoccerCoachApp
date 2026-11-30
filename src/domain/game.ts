@@ -59,13 +59,12 @@ export function completeGame(game: Game, elapsedSeconds: number): Game {
   }
 }
 
-export function capturePeriodScore(game: Game, endedAt?: number): Game {
+export function capturePeriodScore(game: Game, endedAt?: number, overtime?: number): Game {
+  const row: Game['periodScores'][number] = { home: game.homeScore, away: game.awayScore, endedAt }
+  if (overtime && overtime > 0) row.overtime = overtime
   return {
     ...game,
-    periodScores: [
-      ...game.periodScores,
-      { home: game.homeScore, away: game.awayScore, endedAt },
-    ],
+    periodScores: [...game.periodScores, row],
   }
 }
 

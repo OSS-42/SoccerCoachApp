@@ -180,4 +180,24 @@ describe('playing time', () => {
     expect(byPos.get('noah')?.get('LCB')).toBeUndefined()
     expect(formatPlayedDistribution(byPos.get('noah'), 4)).toBe("GK - 1' CDM - 3' - Total: 4'")
   })
+
+  it('counts period overtime even though the clock restarts at the scheduled start', () => {
+    // 3 x 20: period 1 ran to 21:54, period 2 restarted at 20:00.
+    const sub: GameAction = { ...action('substitution', 'p3', 25 * 60, 'p1'), period: 2 }
+    const g = game({
+      numPeriods: 3,
+      periodDuration: 20,
+      elapsedSeconds: 60 * 60,
+      periodScores: [
+        { home: 0, away: 0, endedAt: 21 * 60 + 54, overtime: 114 },
+        { home: 0, away: 0, endedAt: 40 * 60 },
+        { home: 0, away: 0, endedAt: 60 * 60 },
+      ],
+      actions: [sub],
+    })
+    const seconds = playingSecondsByPlayer(g)
+    expect(seconds.get('p1')).toBe(25 * 60 + 114)
+    expect(seconds.get('p3')).toBe(35 * 60)
+    expect(seconds.get('p2')).toBe(60 * 60 + 114)
+  })
 })

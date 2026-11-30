@@ -139,6 +139,8 @@ export type PeriodScore = {
   away: number
   /** Elapsed seconds when this period was confirmed ended. */
   endedAt?: number
+  /** Seconds played past the scheduled end; the next period restarts on schedule. */
+  overtime?: number
 }
 
 export type Game = {
