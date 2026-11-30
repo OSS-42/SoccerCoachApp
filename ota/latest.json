@@ -1,9 +1,9 @@
 {
-  "version": "2.5.13",
+  "version": "2.5.14",
   "minAppVersion": "2.4.50",
-  "notes": "OTA content update v2.5.13",
+  "notes": "OTA content update v2.5.14",
   "bundleUrl": "https://cdn-studiophoenix.net/sca/live/dist.zip",
-  "checksum": "34307a57a06ce34c399449cd8d72f2ec9db39cd9ea0b3ece2a244da776669000",
+  "checksum": "e0a184339a53e3effa1c57a4e67d3caf05a137759a2ba9a6ac017e789f7ea1e3",
   "keyId": "primary-5f3eed95",
-  "signature": "sKg724xb04sycNusrouCIQ5vVvfoLtfMWqmd6izYO5Q7AoGwi/p/sN4vGc00toEP/04XKpNvsdyJj7KVR4Lf8Q=="
+  "signature": "rdRB9Ad//3vuan0+I6wPeRxKH1Lt0Ok5QfD/T0ytnbK9vbvcCs3sqpH0R+iFSbWe7gqCBHULJ8iUSd4rYZtVlw=="
 }
